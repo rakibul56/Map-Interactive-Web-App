@@ -2,6 +2,7 @@
 //import AuthContext from "../contexts/AuthContext";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import API_BASE_URL from "../config/api";
 
 const User = () => {
   //const { user, updateUser, deleteUser, userData } = useContext(AuthContext);
@@ -30,7 +31,7 @@ const User = () => {
     console.log(firstName, lastName, email, password);
 
     const response = await axios.put(
-      `http://localhost:3001/api/users/${user._id}`,
+      `${API_BASE_URL}/api/users/${user._id}`,
       {
         firstname: firstName,
         lastname: lastName,
@@ -48,7 +49,7 @@ const User = () => {
     // deleteUser(user.id);
 
     await axios
-      .delete(`http://localhost:3001/api/users/${user._id}`)
+      .delete(`${API_BASE_URL}/api/users/${user._id}`)
       .then((response) => {
         if (response.status == 200) localStorage.removeItem("user");
         console.log("Account Deleted");

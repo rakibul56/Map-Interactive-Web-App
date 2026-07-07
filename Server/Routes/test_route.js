@@ -3,7 +3,7 @@
 const express = require("express")
 const router = express.Router();
 const axios = require('axios');
-const Feature = require('../Models/test.model');
+const { Feature } = require('../Models/test.model');
 
 
 
@@ -20,40 +20,25 @@ const uri = [
 
 router.get("/api/test/v1", async (req, res) => {
     try {
-        // Fetch the dataset
-    
-        // console.log(data.features);
-         //Feature.deleteMany({});
+        const summary = {};
 
         for(let i =0 ; i<uri.length;i++){
             const response = await axios.get(uri[i].url);
             const data = response.data;
-            const type = uri[i].type; 
+            const type = uri[i].type;
             for( let x=0;x<data.features.length;x++ ){
-                Feature.create({ ...data.features[x],type:type });
-                console.log("ITEM",data.features[x],{type})
+                await Feature.create({ ...data.features[x],type:type });
             }
-            console.log(`Data from ${uri[i].type} saved successfully!`);
+            summary[type] = data.features.length;
+            console.log(`Data from ${uri[i].type} saved successfully! (${data.features.length} features)`);
         }
 
-
-
-        // res.status(200).json(data)
-        // Create a new FeatureCollection document
-        // const featureCollection = new FeatureCollection({
-        //   type: data.type,
-        //   name: data.name,
-        //   crs: data.crs,
-        //   features: data.features
-        // });
-    
-        // // Save the FeatureCollection document to MongoDB
-        // await featureCollection.save();
-      
+        res.json({ status: "seeded", features: summary });
       } catch (error) {
-        console.error(`Error fetching or saving data from ${uri}:`, error);
+        console.error("Error fetching or saving seed data:", error.message);
+        res.status(500).json({ status: "error", message: error.message });
       }
-    
+
 })
 
 

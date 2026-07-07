@@ -1,0 +1,71 @@
+# ------------------------------------------------------------------
+# EduInfoFinder — full stack in one command:  docker compose up -d
+#
+# Architecture:
+#
+#   Browser ──> client (nginx :8080->80) ──/api/*──> server (Express :3001) ──> mongo (:27017)
+#
+# Learning notes:
+# - Each service gets its own container; they talk over the private
+#   "appnet" network using service names as hostnames (Docker DNS).
+# - Only the client publishes a port to the host (8080). Mongo and the
+#   API are NOT reachable from outside — smaller attack surface.
+#   (A dev override in docker-compose.override.yml.example exposes them.)
+# - depends_on + healthchecks control startup ORDER and READINESS:
+#   the server waits until mongo actually answers ping, not just until
+#   the container process started.
+# - Named volume "mongo_data" persists the database across restarts.
+# ------------------------------------------------------------------
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: eduinfo-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - appnet
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  server:
+    build: ./Server
+    container_name: eduinfo-server
+    restart: unless-stopped
+    environment:
+      # "mongo" resolves to the mongo container on the appnet network
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/edudb}
+      PORT: 3001
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - appnet
+
+  client:
+    build:
+      context: ./Client
+      args:
+        # "" = same-origin: the browser calls /api/* on the nginx origin,
+        # and nginx proxies those requests to the server container.
+        VITE_API_URL: ${VITE_API_URL:-}
+    container_name: eduinfo-client
+    restart: unless-stopped
+    ports:
+      - "${CLIENT_PORT:-8080}:80"
+    depends_on:
+      - server
+    networks:
+      - appnet
+
+networks:
+  appnet:
+    driver: bridge
+
+volumes:
+  mongo_data:

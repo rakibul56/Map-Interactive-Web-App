@@ -3,3 +3,9 @@ node_modules/
 dist/
 coverage/
 CLAUDE.md
+
+# local-only compose overrides (copy from docker-compose.override.yml.example)
+docker-compose.override.yml
+
+# database dumps created by scripts/backup-mongo.sh
+backups/

@@ -2,6 +2,7 @@ import axios from "axios";
 //import { useContext } from "react";
 //import { AuthContext } from "../contexts/UserContext";
 import { useNavigate } from "react-router-dom";
+import API_BASE_URL from "../config/api";
 
 const Signup = () => {
   const naviget = useNavigate();
@@ -14,7 +15,7 @@ const Signup = () => {
     const password = form.password.value;
     console.log(firstName, lastName, email, password);
     try {
-      const response = await axios.post("http://localhost:3001/api/users", {
+      const response = await axios.post(`${API_BASE_URL}/api/users`, {
         firstname: firstName,
         lastname: lastName,
         email: email,

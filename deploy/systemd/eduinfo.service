@@ -1,0 +1,35 @@
+# systemd unit that manages the docker compose stack as a system service.
+#
+# Install (as root on your server):
+#   cp deploy/systemd/eduinfo.service /etc/systemd/system/
+#   systemctl daemon-reload
+#   systemctl enable --now eduinfo
+#
+# Then the stack starts automatically on boot, and you manage it like any
+# other service:
+#   systemctl status eduinfo
+#   journalctl -u eduinfo -f
+#   systemctl restart eduinfo
+#
+# Learning notes:
+# - Type=oneshot + RemainAfterExit: "docker compose up -d" exits after
+#   starting the containers, but the unit stays "active".
+# - WorkingDirectory must contain docker-compose.yml — adjust the path
+#   to wherever you cloned the repo.
+
+[Unit]
+Description=EduInfoFinder app stack (docker compose)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/eduinfo
+ExecStart=/usr/bin/docker compose up -d --remove-orphans
+ExecStop=/usr/bin/docker compose down
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

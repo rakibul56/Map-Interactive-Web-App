@@ -1,0 +1,76 @@
+# ------------------------------------------------------------------
+# DevSecOps pipeline — "shift security left": find problems in CI,
+# before they ever reach a server.
+#
+# Three classic scan types (details in docs/04-devsecops.md):
+#   1. Secret scanning  (Gitleaks)   — leaked credentials in code/history
+#   2. SCA              (npm audit)  — known CVEs in dependencies
+#   3. Container scan   (Trivy)      — vulnerabilities in the built images
+#
+# Runs on pushes, PRs, and a weekly cron — new CVEs are published daily,
+# so unchanged code can BECOME vulnerable over time.
+# ------------------------------------------------------------------
+name: Security
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # every Monday 06:00 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    name: Secret scan (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history — secrets hide in old commits
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependency-audit:
+    name: Dependency audit (SCA)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [Server, Client]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # "|| true" keeps the job green while you learn; tighten it later
+      # (exercise: fail the build on high/critical findings)
+      - name: npm audit (${{ matrix.app }})
+        working-directory: ${{ matrix.app }}
+        run: npm audit --audit-level=high || true
+
+  container-scan:
+    name: Container image scan (Trivy)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: server
+            context: ./Server
+          - name: client
+            context: ./Client
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t eduinfo-${{ matrix.name }}:scan ${{ matrix.context }}
+      - name: Trivy scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: eduinfo-${{ matrix.name }}:scan
+          format: table
+          severity: HIGH,CRITICAL
+          # exit-code 0 = report only. Exercise: set to 1 to enforce.
+          exit-code: "0"

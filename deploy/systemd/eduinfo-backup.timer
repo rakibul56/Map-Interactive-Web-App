@@ -1,0 +1,16 @@
+# Timer that triggers eduinfo-backup.service every night at 03:00.
+# Compare with the equivalent crontab line:  0 3 * * * .../backup-mongo.sh
+#
+# Persistent=true means: if the server was off at 03:00, run the missed
+# backup at the next boot — something plain cron cannot do.
+
+[Unit]
+Description=Nightly EduInfoFinder MongoDB backup
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+Persistent=true
+RandomizedDelaySec=15m
+
+[Install]
+WantedBy=timers.target

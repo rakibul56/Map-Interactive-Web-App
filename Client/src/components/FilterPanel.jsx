@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-//import PropTypes from "prop-types";
+import PropTypes from "prop-types";
 
 const FilterPanel = ({ update }) => {
   const filterOptions = [
@@ -108,6 +108,10 @@ const FilterPanel = ({ update }) => {
       {/* {selectedFilters} */}
     </div>
   );
+};
+
+FilterPanel.propTypes = {
+  update: PropTypes.func.isRequired,
 };
 
 export default FilterPanel;

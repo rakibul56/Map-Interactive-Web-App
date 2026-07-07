@@ -1,9 +1,10 @@
 import "leaflet/dist/leaflet.css";
-//import PropTypes from "prop-types";
+import PropTypes from "prop-types";
 import axios from "axios";
 import * as L from "leaflet";
 import { useEffect, useState } from "react";
 import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import API_BASE_URL from "../config/api";
 
 // Custom Hook to get and set the current location get form your device
 const useCurrentLocation = () => {
@@ -66,7 +67,7 @@ const Map = ({ category }) => {
   useEffect(() => {
     const mapData = async () => {
       const response = await fetch(
-        `http://localhost:3001/api/map?filter=${category}`
+        `${API_BASE_URL}/api/map?filter=${category}`
       );
 
       const mapData = await response.json();
@@ -129,7 +130,7 @@ const Map = ({ category }) => {
     console.log(e.Bezeichnung, "LOC FAV");
 
     const response = await axios.put(
-      `http://localhost:3001/api/users/${user._id}`,
+      `${API_BASE_URL}/api/users/${user._id}`,
       {
         favorite: e.Bezeichnung,
       }
@@ -141,7 +142,7 @@ const Map = ({ category }) => {
     console.log(loc, "and");
 
     const response = await axios.put(
-      `http://localhost:3001/api/users/${user._id}`,
+      `${API_BASE_URL}/api/users/${user._id}`,
       {
         homeaddress: [loc.latitude, loc.longitude],
       }
@@ -153,6 +154,9 @@ const Map = ({ category }) => {
     const map = useMap();
     map.setView(center, 15);
     return null;
+  };
+  ChangeView.propTypes = {
+    center: PropTypes.arrayOf(PropTypes.number).isRequired,
   };
 
   return (
@@ -277,5 +281,9 @@ const Map = ({ category }) => {
 // Map.propTypes = {
 //   category: PropTypes.func.isRequired,
 // };
+
+Map.propTypes = {
+  category: PropTypes.string,
+};
 
 export default Map;

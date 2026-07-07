@@ -1,0 +1,21 @@
+# One-shot service that runs the MongoDB backup script.
+# Paired with eduinfo-backup.timer — the modern systemd alternative to cron.
+#
+# Install:
+#   cp deploy/systemd/eduinfo-backup.* /etc/systemd/system/
+#   systemctl daemon-reload
+#   systemctl enable --now eduinfo-backup.timer
+#   systemctl list-timers eduinfo-backup.timer     # see next run
+#   systemctl start eduinfo-backup.service          # run one now
+
+[Unit]
+Description=EduInfoFinder MongoDB backup
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/eduinfo
+ExecStart=/opt/eduinfo/scripts/backup-mongo.sh
+Environment=BACKUP_ROOT=/var/backups/eduinfo
+Environment=KEEP=14

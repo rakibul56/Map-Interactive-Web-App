@@ -41,7 +41,27 @@ The data covers four service types — schools, kindergartens, social work centr
 | Database | MongoDB + Mongoose |
 | Data source | ArcGIS GeoJSON REST APIs |
 
-## Installation
+## 🎓 DevOps Learning Lab
+
+This repo doubles as a hands-on **DevOps / DevSecOps / Linux sysadmin learning project**. The app is fully containerized, has CI/CD and security pipelines, sysadmin scripts, and step-by-step study modules with exercises:
+
+- **Start here → [LEARNING_PLAN.md](LEARNING_PLAN.md)** — the full curriculum and 8-week schedule
+- `docs/01-linux-basics.md` … `docs/06-deployment-capstone.md` — six modules with exercises and rebuild challenges
+- Every Dockerfile, workflow, and script contains `Learning notes` comments explaining the *why*
+
+### Quick start with Docker (recommended)
+
+```bash
+cp .env.example .env
+docker compose up -d --build     # builds client, server, starts MongoDB
+curl http://localhost:8080/health
+curl "http://localhost:8080/api/test/v1"   # seed the map data (one time)
+# open http://localhost:8080
+```
+
+Or use the Makefile: `make up`, `make health`, `make seed`, `make logs`, `make backup` — run `make help` for everything.
+
+## Installation (manual, without Docker)
 
 Prerequisites: **Node.js ≥ 18** and **MongoDB** running locally (or a MongoDB Atlas URI).
 
@@ -102,6 +122,13 @@ npm run dev
 
 ```
 Map-Interactive-Web-App/
+├── LEARNING_PLAN.md          # DevOps curriculum — start here
+├── docs/                     # Study modules 01–06 with exercises
+├── docker-compose.yml        # Full stack: client + server + mongo
+├── Makefile                  # make up / logs / backup / help ...
+├── scripts/                  # Sysadmin scripts (setup, backup, health)
+├── deploy/                   # systemd units, logrotate config
+├── .github/workflows/        # CI + Security pipelines
 ├── Client/                   # React frontend (Vite)
 │   ├── src/
 │   │   ├── components/

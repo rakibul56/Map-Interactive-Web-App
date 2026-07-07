@@ -1,0 +1,31 @@
+# Dependabot keeps dependencies patched automatically by opening PRs.
+# This is the "continuous" part of dependency security: npm audit tells
+# you about problems, Dependabot proposes the fix.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /Server
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: npm
+    directory: /Client
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /Server
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /Client
+    schedule:
+      interval: weekly

@@ -1,0 +1,18 @@
+# logrotate config for app-related log files written by cron jobs/scripts.
+#
+# Install:  cp deploy/logrotate/eduinfo /etc/logrotate.d/eduinfo
+# Test:     logrotate --debug /etc/logrotate.d/eduinfo
+#
+# Note: container STDOUT logs are rotated by Docker itself — configure
+# /etc/docker/daemon.json instead (exercise in docs/05-monitoring-logging.md):
+#   { "log-driver": "json-file", "log-opts": { "max-size": "10m", "max-file": "3" } }
+
+/var/log/eduinfo-*.log {
+    weekly
+    rotate 4
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0640 root adm
+}

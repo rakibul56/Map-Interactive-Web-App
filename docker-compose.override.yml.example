@@ -1,0 +1,18 @@
+# Optional development override.
+#
+# Usage:  cp docker-compose.override.yml.example docker-compose.override.yml
+# Docker Compose automatically merges docker-compose.override.yml on top of
+# docker-compose.yml — a standard pattern for dev-only settings you never
+# want in production.
+#
+# This override publishes the API and MongoDB ports to the host so you can
+# poke at them directly with curl / mongosh while learning.
+
+services:
+  server:
+    ports:
+      - "3001:3001"
+
+  mongo:
+    ports:
+      - "27017:27017"
